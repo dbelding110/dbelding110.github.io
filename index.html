@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dave Belding | AI & Data Science</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1c2330;
+      --border:    #30363d;
+      --accent:    #58a6ff;
+      --accent2:   #3fb950;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --tag-bg:    #1f2d3d;
+      --tag-text:  #79c0ff;
+      --radius:    10px;
+      --max:       1100px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; }
+
+    /* ── Nav ──────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,17,23,.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+    }
+    .nav-inner {
+      max-width: var(--max); margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .nav-brand { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+    .nav-links { display: flex; gap: 1.6rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── Hero ─────────────────────────────────────────────────── */
+    .hero {
+      max-width: var(--max); margin: 0 auto;
+      padding: 5rem 1.5rem 4rem;
+      display: grid; grid-template-columns: 1fr 260px; gap: 3rem; align-items: center;
+    }
+    .hero-tag {
+      display: inline-block; margin-bottom: 1rem;
+      background: var(--tag-bg); color: var(--tag-text);
+      font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      padding: .3rem .75rem; border-radius: 20px; border: 1px solid rgba(88,166,255,.25);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.15;
+      letter-spacing: -.02em; margin-bottom: 1.1rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero-sub { font-size: 1.05rem; color: var(--muted); max-width: 520px; margin-bottom: 2rem; }
+    .btn-row { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .6rem 1.2rem; border-radius: 6px; font-size: .88rem; font-weight: 600;
+      text-decoration: none; transition: opacity .2s, transform .15s;
+      cursor: pointer; border: none;
+    }
+    .btn:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-ghost   { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .avatar-wrap {
+      display: flex; justify-content: center; align-items: center;
+    }
+    .avatar-ring {
+      width: 200px; height: 200px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      padding: 3px;
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4.5rem;
+    }
+
+    /* ── Section shell ────────────────────────────────────────── */
+    section { padding: 4rem 1.5rem; }
+    section:nth-child(even) { background: var(--surface); }
+    .section-inner { max-width: var(--max); margin: 0 auto; }
+    .section-label {
+      font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: .5rem;
+    }
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -.02em;
+      margin-bottom: .75rem;
+    }
+    .section-sub { color: var(--muted); max-width: 580px; margin-bottom: 2.5rem; font-size: .97rem; }
+
+    /* ── About ────────────────────────────────────────────────── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    }
+    .about-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+    }
+    .about-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .6rem; color: var(--accent); }
+    .about-card p { font-size: .93rem; color: var(--muted); line-height: 1.7; }
+    .stat-row { display: flex; gap: 2.5rem; margin-top: 2rem; flex-wrap: wrap; }
+    .stat-item { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); letter-spacing: -.03em; }
+    .stat-desc { font-size: .82rem; color: var(--muted); }
+
+    /* ── Chatbot ──────────────────────────────────────────────── */
+    .chatbot-wrap {
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; background: var(--surface2);
+    }
+    .chatbot-header {
+      padding: .85rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .chatbot-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); }
+    .chatbot-header-text { font-size: .88rem; font-weight: 600; color: var(--text); }
+    .chatbot-header-sub { font-size: .78rem; color: var(--muted); margin-left: auto; }
+    .chatbot-frame {
+      width: 100%; height: 600px; border: none; display: block;
+      background: #fff;
+    }
+    .chatbot-note {
+      padding: .75rem 1.2rem; font-size: .8rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .chatbot-note a { color: var(--accent); text-decoration: none; }
+
+    /* ── Projects ─────────────────────────────────────────────── */
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem;
+    }
+    .project-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+      display: flex; flex-direction: column; gap: .75rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .project-icon { font-size: 1.75rem; }
+    .project-card h3 { font-size: 1rem; font-weight: 700; }
+    .project-card p { font-size: .88rem; color: var(--muted); line-height: 1.6; flex: 1; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .25rem; }
+    .tag {
+      background: var(--tag-bg); color: var(--tag-text);
+      font-size: .72rem; font-weight: 600; padding: .2rem .55rem;
+      border-radius: 4px; border: 1px solid rgba(88,166,255,.15);
+    }
+    .project-link {
+      font-size: .82rem; color: var(--accent); text-decoration: none; font-weight: 600;
+      display: inline-flex; align-items: center; gap: .3rem; margin-top: .25rem;
+    }
+    .project-link:hover { text-decoration: underline; }
+
+    /* ── Blog ─────────────────────────────────────────────────── */
+    .blog-placeholder {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 3rem 2rem; text-align: center;
+    }
+    .blog-placeholder .bp-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: .5; }
+    .blog-placeholder h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; }
+    .blog-placeholder p { color: var(--muted); font-size: .92rem; max-width: 380px; margin: 0 auto 1.25rem; }
+    .topics { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1.25rem; }
+    .topic-chip {
+      background: var(--tag-bg); color: var(--muted);
+      font-size: .8rem; padding: .3rem .75rem; border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem; text-align: center;
+    }
+    .footer-inner { max-width: var(--max); margin: 0 auto; }
+    .footer-name { font-weight: 700; font-size: 1rem; margin-bottom: .4rem; }
+    .footer-desc { font-size: .85rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .footer-links { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { margin-top: 1.5rem; font-size: .78rem; color: var(--muted); opacity: .6; }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; padding-top: 3rem; }
+      .avatar-wrap { order: -1; }
+      .avatar-ring { width: 130px; height: 130px; }
+      .avatar-inner { font-size: 3rem; }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">Dave Belding</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#chatbot">Chat with Me</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#blog">Blog</a></li>
+      <li><a href="https://www.linkedin.com/in/davidbelding/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────── -->
+<div class="hero">
+  <div>
+    <span class="hero-tag">AI &amp; Data Science</span>
+    <h1>Building AI systems that<br><span>actually work in the enterprise.</span></h1>
+    <p class="hero-sub">
+      I'm Dave Belding — a consulting manager at EY with nearly two decades of experience and
+      close to nine years focused on AI/ML and data science. I architect the systems, not just the demos.
+    </p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="#chatbot">Chat with my AI twin ↓</a>
+      <a class="btn btn-ghost" href="#projects">See my projects</a>
+    </div>
+  </div>
+  <div class="avatar-wrap">
+    <div class="avatar-ring">
+      <div class="avatar-inner">🏔️</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── About ─────────────────────────────────────────────────────── -->
+<section id="about">
+  <div class="section-inner">
+    <p class="section-label">Background</p>
+    <h2 class="section-title">Enterprise AI, at scale</h2>
+    <p class="section-sub">
+      I've spent nearly nine years embedding AI into large organizations — from Fortune 10 health insurers
+      to global biopharma and athletic apparel brands. The work is part engineering, part translation,
+      and a lot of knowing what not to build.
+    </p>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>What I do at EY</h3>
+        <p>
+          I lead data science and AI consulting engagements: architecting multi-agent orchestration platforms,
+          semantic layers, and MCP gateways for Fortune 500 and Fortune 10 clients. My work sits at the
+          intersection of enterprise constraints and frontier AI capabilities.
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>Personal projects</h3>
+        <p>
+          Outside of client work, I build agents, tools, and systems to stay sharp on the frontier.
+          Recent projects span conversational AI, geospatial data pipelines, multi-agent frameworks,
+          and MCP server development — all documented in the Projects section below.
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>Beyond the code</h3>
+        <p>
+          I'm a certified Alpine Climbing Instructor and Ski Mountaineering Leader with The Mountaineers,
+          and hold avalanche instructor certifications. The mountains are where I test my judgment
+          when the stakes are genuinely high.
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>Philosophy</h3>
+        <p>
+          The gap between a polished AI demo and a production system that survives enterprise security,
+          compliance, and change management is enormous. Most of my value — and most of my interest —
+          lives in that gap.
+        </p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-item">
+        <div class="stat-num">~9</div>
+        <div class="stat-desc">years in AI/ML consulting</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">~20</div>
+        <div class="stat-desc">years total professional experience</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">F10</div>
+        <div class="stat-desc">largest client tier served</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8+</div>
+        <div class="stat-desc">agentic AI projects built</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Chatbot ─────────────────────────────────────────────────── -->
+<section id="chatbot">
+  <div class="section-inner">
+    <p class="section-label">Interactive</p>
+    <h2 class="section-title">Chat with my AI twin</h2>
+    <p class="section-sub">
+      This conversational agent is trained on my LinkedIn profile, career history, and personal background.
+      Ask it anything you'd ask me in a first conversation — it answers in-character.
+    </p>
+
+    <div class="chatbot-wrap">
+      <div class="chatbot-header">
+        <div class="chatbot-dot"></div>
+        <span class="chatbot-header-text">Career Conversations · Dave Belding AI</span>
+        <span class="chatbot-header-sub">Powered by Claude · Running on HuggingFace Spaces</span>
+      </div>
+      <iframe
+        class="chatbot-frame"
+        src="https://dbelding-career-conversations.hf.space/?__theme=light"
+        title="Dave Belding Career Conversations AI"
+        allow="microphone"
+        loading="lazy">
+      </iframe>
+      <div class="chatbot-note">
+        Having trouble loading?
+        <a href="https://huggingface.co/spaces/dbelding/career_conversations" target="_blank" rel="noopener">
+          Open directly on HuggingFace Spaces ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Projects ─────────────────────────────────────────────────── -->
+<section id="projects">
+  <div class="section-inner">
+    <p class="section-label">Work</p>
+    <h2 class="section-title">AI projects</h2>
+    <p class="section-sub">
+      A selection of personal and course projects built to explore frontier techniques —
+      and to stay grounded in what it actually takes to make them work.
+    </p>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-icon">🤖</div>
+        <h3>Career Digital Twin</h3>
+        <p>
+          A conversational agent that answers questions about my career, experience, and background
+          using my LinkedIn profile and a personal context file as its knowledge base. Includes
+          email capture for follow-up.
+        </p>
+        <div class="tag-list">
+          <span class="tag">Claude API</span>
+          <span class="tag">RAG</span>
+          <span class="tag">Gradio</span>
+          <span class="tag">HuggingFace</span>
+        </div>
+        <a class="project-link" href="https://huggingface.co/spaces/dbelding/career_conversations" target="_blank" rel="noopener">Live demo ↗</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-icon">🏔️</div>
+        <h3>Outdoor Destination Recommender</h3>
+        <p>
+          An agentic recommender for hiking and ski mountaineering objectives. Integrates real-time
+          weather forecasts, avalanche center bulletins, and GIS data to surface relevant destinations
+          based on conditions and user goals.
+        </p>
+        <div class="tag-list">
+          <span class="tag">Multi-agent</span>
+          <span class="tag">GIS</span>
+          <span class="tag">Weather APIs</span>
+          <span class="tag">Avalanche Data</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-icon">🔌</div>
+        <h3>MCP Server Development</h3>
+        <p>
+          Built and deployed Model Context Protocol servers as part of enterprise AI platform architecture.
+          Includes examples of tool-augmented agents, structured output pipelines, and integration
+          with external APIs via the MCP standard.
+        </p>
+        <div class="tag-list">
+          <span class="tag">MCP</span>
+          <span class="tag">Tool Use</span>
+          <span class="tag">Claude</span>
+          <span class="tag">Python</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-icon">🤝</div>
+        <h3>Multi-Agent Systems</h3>
+        <p>
+          A series of multi-agent architectures from Ed Donner's Agentic AI Engineering course, including
+          deep research tools, agent orchestration frameworks, and a capstone trading-floor simulation
+          with specialized sub-agents.
+        </p>
+        <div class="tag-list">
+          <span class="tag">LangGraph</span>
+          <span class="tag">Orchestration</span>
+          <span class="tag">Deep Research</span>
+          <span class="tag">Agents</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-icon">📊</div>
+        <h3>YAML-Driven Project Planning</h3>
+        <p>
+          A skill-based system that generates Gantt chart PowerPoint decks from a YAML data file,
+          enabling agentic project planning artifacts that are both human-readable and machine-editable.
+        </p>
+        <div class="tag-list">
+          <span class="tag">YAML</span>
+          <span class="tag">Python-pptx</span>
+          <span class="tag">Agentic Skills</span>
+          <span class="tag">Claude</span>
+        </div>
+      </div>
+
+      <div class="project-card" style="border-style: dashed; opacity: .7;">
+        <div class="project-icon">🚧</div>
+        <h3>More coming soon</h3>
+        <p>
+          Additional projects in progress, including semantic layer architectures and enterprise
+          agentic platform patterns. GitHub repos with architecture-diagram READMEs in development.
+        </p>
+        <div class="tag-list">
+          <span class="tag">In progress</span>
+        </div>
+        <a class="project-link" href="https://github.com/dbelding" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Blog ───────────────────────────────────────────────────────── -->
+<section id="blog">
+  <div class="section-inner">
+    <p class="section-label">Writing</p>
+    <h2 class="section-title">Blog</h2>
+    <p class="section-sub">
+      Practitioner perspectives on enterprise AI — the systems, the trade-offs, and the gap
+      between what gets demoed and what actually ships.
+    </p>
+
+    <div class="blog-placeholder">
+      <div class="bp-icon">✍️</div>
+      <h3>Posts coming soon</h3>
+      <p>
+        Writing in progress. Topics will cover enterprise AI implementation, agentic architectures,
+        and what it actually takes to bring frontier AI into regulated industries.
+      </p>
+      <div class="topics">
+        <span class="topic-chip">Enterprise vs. Demo AI</span>
+        <span class="topic-chip">MCP in Practice</span>
+        <span class="topic-chip">Agent Framework Selection</span>
+        <span class="topic-chip">AI Platform Architecture</span>
+        <span class="topic-chip">Multi-agent Orchestration</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-name">Dave Belding</div>
+    <div class="footer-desc">AI &amp; Data Science · Shoreline, WA</div>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/davidbelding/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://huggingface.co/spaces/dbelding/career_conversations" target="_blank" rel="noopener">HuggingFace</a>
+      <a href="https://github.com/dbelding" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:davebelding@gmail.com">Email</a>
+    </div>
+    <div class="footer-copy">© 2026 Dave Belding</div>
+  </div>
+</footer>
+
+</body>
+</html>
