@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WiFi QR Code Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 920px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+  p.subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 16px;
+    margin-bottom: 6px;
+  }
+  label:first-of-type { margin-top: 0; }
+  input[type="text"],
+  input[type="password"],
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0f172a;
+    color: var(--text);
+    font-size: 1rem;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+  .row label { margin: 0; color: var(--text); font-size: 0.95rem; }
+  .pw-wrap { position: relative; }
+  .pw-wrap button {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+  }
+  .pw-wrap button:hover { color: var(--text); }
+  .qr-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #qrcode {
+    background: white;
+    padding: 16px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  #qrcode img, #qrcode canvas { display: block; }
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 14px;
+    text-align: center;
+    max-width: 280px;
+  }
+  .payload-box {
+    margin-top: 16px;
+    width: 100%;
+  }
+  .payload-box textarea {
+    width: 100%;
+    min-height: 60px;
+    resize: none;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 8px;
+    font-family: monospace;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button.action-btn {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  button.action-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  button.action-btn:hover { opacity: 0.9; }
+  .warning {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
+  .back-link:hover { color: #38bdf8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="../../index.html#tools">&larr; Back to dbelding110.github.io</a>
+  <h1>WiFi QR Code Generator</h1>
+  <p class="subtitle">Create a scannable QR code so phones can join your WiFi network instantly.</p>
+
+  <div class="layout">
+    <div class="card">
+      <label for="ssid">Network Name (SSID)</label>
+      <input type="text" id="ssid" placeholder="e.g. HomeNetwork" autocomplete="off">
+
+      <label for="security">Security Type</label>
+      <select id="security">
+        <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+        <option value="WEP">WEP</option>
+        <option value="nopass">None (Open Network)</option>
+      </select>
+
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" placeholder="WiFi password" autocomplete="off">
+        <button type="button" id="togglePw">Show</button>
+      </div>
+
+      <div class="row">
+        <input type="checkbox" id="hidden">
+        <label for="hidden">Hidden network (not broadcasting SSID)</label>
+      </div>
+
+      <div class="warning">
+        The password is embedded directly in the QR code. Anyone who scans it can join your network — only share or display this code with people you trust.
+      </div>
+    </div>
+
+    <div class="card qr-card">
+      <div id="qrcode"></div>
+      <p class="hint">Scan with a phone camera or QR scanner app to auto-connect to the network.</p>
+
+      <div class="actions">
+        <button class="action-btn" id="downloadBtn">Download PNG</button>
+        <button class="action-btn secondary" id="copyBtn">Copy WiFi String</button>
+      </div>
+
+      <div class="payload-box">
+        <textarea id="payload" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function escapeWifiValue(str) {
+  return str.replace(/([\\;,:"])/g, '\\$1');
+}
+
+function buildWifiString(ssid, security, password, hidden) {
+  const T = security === 'nopass' ? 'nopass' : security;
+  const S = escapeWifiValue(ssid);
+  let str = 'WIFI:T:' + T + ';S:' + S + ';';
+  if (security !== 'nopass') {
+    str += 'P:' + escapeWifiValue(password) + ';';
+  }
+  str += 'H:' + (hidden ? 'true' : 'false') + ';;';
+  return str;
+}
+
+function render() {
+  const ssid = document.getElementById('ssid').value.trim();
+  const security = document.getElementById('security').value;
+  const password = document.getElementById('password').value;
+  const hidden = document.getElementById('hidden').checked;
+
+  const passwordField = document.getElementById('password');
+  passwordField.disabled = (security === 'nopass');
+  if (security === 'nopass') passwordField.value = '';
+
+  const container = document.getElementById('qrcode');
+  const payloadField = document.getElementById('payload');
+
+  if (!ssid) {
+    container.innerHTML = '<p style="color:#94a3b8;padding:40px 20px;font-size:0.85rem;text-align:center;">Enter a network name to generate the QR code</p>';
+    payloadField.value = '';
+    return;
+  }
+
+  const wifiString = buildWifiString(ssid, security, password, hidden);
+  payloadField.value = wifiString;
+
+  const qr = qrcode(0, 'M');
+  qr.addData(wifiString);
+  qr.make();
+  container.innerHTML = qr.createImgTag(8, 8);
+}
+
+document.getElementById('ssid').addEventListener('input', render);
+document.getElementById('password').addEventListener('input', render);
+document.getElementById('security').addEventListener('change', render);
+document.getElementById('hidden').addEventListener('change', render);
+
+document.getElementById('togglePw').addEventListener('click', () => {
+  const pw = document.getElementById('password');
+  const btn = document.getElementById('togglePw');
+  if (pw.type === 'password') {
+    pw.type = 'text';
+    btn.textContent = 'Hide';
+  } else {
+    pw.type = 'password';
+    btn.textContent = 'Show';
+  }
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const payload = document.getElementById('payload').value;
+  if (!payload) return;
+  navigator.clipboard.writeText(payload).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+});
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const img = document.querySelector('#qrcode img');
+  if (!img) return;
+  const link = document.createElement('a');
+  link.href = img.src;
+  link.download = 'wifi-qrcode.png';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+});
+
+render();
+</script>
+</body>
+</html>
